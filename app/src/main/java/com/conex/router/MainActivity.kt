@@ -77,6 +77,10 @@ private fun ConexRouterApp(store: RouterProfileStore) {
     var bandwidthLimits by remember { mutableStateOf<List<BandwidthLimit>>(emptyList()) }
     var rawFirewallOutput by remember { mutableStateOf("") }
     var profileStatus by remember { mutableStateOf<String?>(null) }
+    var stats by remember { mutableStateOf<RouterStats?>(null) }
+    var statsError by remember { mutableStateOf<String?>(null) }
+    var downHistory by remember { mutableStateOf<List<Float>>(emptyList()) }
+    var upHistory by remember { mutableStateOf<List<Float>>(emptyList()) }
 
     val activeProfile: RouterProfile? = remember(profiles, activeId) {
         profiles.firstOrNull { it.id == activeId } ?: profiles.firstOrNull()
@@ -137,6 +141,32 @@ private fun ConexRouterApp(store: RouterProfileStore) {
             reloadRouterData(activeProfile)
         } else {
             currentDest = AppDestination.ROUTERS
+        }
+    }
+        val onDashboard = currentDest.name == "DASHBOARD"
+    LaunchedEffect(activeProfile?.id, onDashboard) {
+        if (!onDashboard || activeProfile == null) return@LaunchedEffect
+        val live = LiveSshClient(activeProfile.toSshConfig())
+        val reader = StatsReader(live)
+        stats = null
+        statsError = null
+        downHistory = emptyList()
+        upHistory = emptyList()
+        try {
+            while (true) {
+                val s = reader.read()
+                if (s == null) {
+                    statsError = "No se pudo leer el router"
+                } else {
+                    statsError = null
+                    stats = s
+                    downHistory = (downHistory + s.downBps.toFloat()).takeLast(60)
+                    upHistory = (upHistory + s.upBps.toFloat()).takeLast(60)
+                }
+                delay(3000)
+            }
+        } finally {
+            live.close()
         }
     }
 
