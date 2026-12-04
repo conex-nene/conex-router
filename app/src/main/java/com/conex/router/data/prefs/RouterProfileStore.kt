@@ -37,7 +37,7 @@ class RouterProfileStore(context: Context) {
         context,
         "conex_router_profiles_secure",
         masterKey,
-        EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_GCM,
+        EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
         EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
     )
 
