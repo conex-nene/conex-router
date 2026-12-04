@@ -17,6 +17,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.conex.router.data.prefs.RouterProfile
+import com.conex.router.friendlySshMessage
+import com.conex.router.isErrorMessage
 import java.util.UUID
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -70,10 +72,10 @@ fun RouterProfilesScreen(
                     shape = MaterialTheme.shapes.medium,
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text(
-                        text = statusMessage,
+                                        Text(
+                        text = friendlySshMessage(statusMessage),
                         modifier = Modifier.padding(12.dp),
-                        fontFamily = FontFamily.Monospace,
+                        color = if (isErrorMessage(statusMessage)) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
                         style = MaterialTheme.typography.bodySmall
                     )
                 }
