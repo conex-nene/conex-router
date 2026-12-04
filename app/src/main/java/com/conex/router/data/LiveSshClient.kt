@@ -71,8 +71,12 @@ class LiveSshClient(private val config: RouterSshConfig) {
         }
     }
 
-    fun close() {
-        try { ssh?.disconnect() } catch (_: Exception) {}
+        fun close() {
+        val c = ssh
         ssh = null
+        if (c != null) {
+            Thread {
+                try { c.disconnect() } catch (_: Exception) {}
+            }.start()
+        }
     }
-}
