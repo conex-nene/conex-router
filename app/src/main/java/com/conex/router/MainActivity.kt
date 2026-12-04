@@ -1,5 +1,8 @@
 package com.conex.router
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Dashboard
+import com.conex.router.ui.screens.dashboard.DashboardScreen
 import com.conex.router.data.ssh.LiveSshClient
 import com.conex.router.data.ssh.RouterStats
 import com.conex.router.data.ssh.StatsReader
@@ -143,7 +146,8 @@ private fun ConexRouterApp(store: RouterProfileStore) {
             currentDest = AppDestination.ROUTERS
         }
     }
-        val onDashboard = currentDest.name == "DASHBOARD"
+        var showPanel by remember { mutableStateOf(store.getActiveProfileId() != null) }
+        val onDashboard = showPanel
     LaunchedEffect(activeProfile?.id, onDashboard) {
         if (!onDashboard || activeProfile == null) return@LaunchedEffect
         val live = LiveSshClient(activeProfile.toSshConfig())
@@ -173,11 +177,16 @@ private fun ConexRouterApp(store: RouterProfileStore) {
     Scaffold(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         bottomBar = {
-            NavigationBar {
+            NavigationBar { NavigationBarItem(
+                selected = showPanel,
+                onClick = { showPanel = true },
+                icon = { Icon(Icons.Filled.Dashboard, contentDescription = "Panel") },
+                label = { Text("Panel") }
+            )
                 AppDestination.entries.forEach { dest ->
                     NavigationBarItem(
-                        selected = currentDest == dest,
-                        onClick = { currentDest = dest },
+                        selected = !showPanel && currentDest == dest,
+                 onClick = { showPanel = false; currentDest = dest },
                         icon = { Icon(dest.icon, contentDescription = dest.label) },
                         label = { Text(dest.label) }
                     )
@@ -190,7 +199,22 @@ private fun ConexRouterApp(store: RouterProfileStore) {
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
-            when (currentDest) {
+            if (showPanel) {
+    DashboardScreen(
+        routerName = activeProfile?.let { it.label.ifBlank { it.host } } ?: "Sin router",
+        stats = stats,
+        downHistory = downHistory,
+        upHistory = upHistory,
+        error = statsError,
+        onReboot = {
+            runRouterCommand(
+                cmd = "(sleep 1; reboot) >/dev/null 2>&1 &",
+                successMsg = "Reiniciando router…",
+                onSuccessReload = false
+            )
+        }
+    )
+} else when (currentDest) {
                 AppDestination.DHCP -> StaticLeasesScreen(
                     leases = staticLeases,
                     activeClients = activeClients,
