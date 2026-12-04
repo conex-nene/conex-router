@@ -1,5 +1,7 @@
 package com.conex.router
 
+import org.bouncycastle.jce.provider.BouncyCastleProvider
+import java.security.Security
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -43,6 +45,8 @@ private enum class AppDestination(
 class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        Security.removeProvider("BC")
+        Security.insertProviderAt(BouncyCastleProvider(), 1)
         super.onCreate(savedInstanceState)
         val store = RouterProfileStore(applicationContext)
 
