@@ -15,7 +15,6 @@ import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DeviceHub
 import androidx.compose.material.icons.filled.Router
 import androidx.compose.material.icons.filled.Security
@@ -199,7 +198,7 @@ private fun ConexRouterApp(store: RouterProfileStore) {
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
-            if (showPanel) {
+  if (showPanel) {
     DashboardScreen(
         routerName = activeProfile?.let { it.label.ifBlank { it.host } } ?: "Sin router",
         stats = stats,
@@ -215,7 +214,7 @@ private fun ConexRouterApp(store: RouterProfileStore) {
         }
     )
 } else when (currentDest) {
-                AppDestination.DHCP -> StaticLeasesScreen(
+    AppDestination.DHCP -> StaticLeasesScreen(
                     leases = staticLeases,
                     activeClients = activeClients,
                     onSaveLease = { lease ->
