@@ -51,7 +51,7 @@ class MainActivity : ComponentActivity() {
         val store = RouterProfileStore(applicationContext)
 
         setContent {
-            MaterialTheme(colorScheme = darkColorScheme()) {
+            ConexTheme {
                 ConexRouterApp(store = store)
             }
         }
