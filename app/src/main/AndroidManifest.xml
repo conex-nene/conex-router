@@ -6,7 +6,9 @@
 
     <application
         android:allowBackup="false"
-        android:label="Conex Router"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher"
+        android:label="Conex"
         android:theme="@style/Theme.Material3.DayNight.NoActionBar">
         <activity
             android:name=".MainActivity"
