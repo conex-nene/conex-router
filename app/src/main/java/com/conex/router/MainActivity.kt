@@ -1,5 +1,10 @@
 package com.conex.router
 
+import androidx.compose.material.icons.filled.Devices
+import com.conex.router.data.ssh.ClientCommands
+import com.conex.router.data.ssh.ClientInfo
+import com.conex.router.data.ssh.ClientsReader
+import com.conex.router.ui.screens.clients.ClientsScreen
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Dashboard
 import com.conex.router.ui.screens.dashboard.DashboardScreen
@@ -84,6 +89,10 @@ private fun ConexRouterApp(store: RouterProfileStore) {
     var downHistory by remember { mutableStateOf<List<Float>>(emptyList()) }
     var upHistory by remember { mutableStateOf<List<Float>>(emptyList()) }
 
+    var showClients by remember { mutableStateOf(false) }
+    var clients by remember { mutableStateOf<List<ClientInfo>?>(null) }
+    var clientsError by remember { mutableStateOf<String?>(null) }
+    var clientsTick by remember { mutableStateOf(0) }
     val activeProfile: RouterProfile? = remember(profiles, activeId) {
         profiles.firstOrNull { it.id == activeId } ?: profiles.firstOrNull()
     }
@@ -173,21 +182,57 @@ private fun ConexRouterApp(store: RouterProfileStore) {
         }
     }
 
+        LaunchedEffect(activeProfile?.id, showClients, clientsTick) {
+        if (!showClients || activeProfile == null) return@LaunchedEffect
+        val live = LiveSshClient(activeProfile.toSshConfig())
+        val reader = ClientsReader(live)
+        try {
+            while (true) {
+                val list = reader.read()
+                if (list == null) {
+                    clientsError = "No se pudo leer los clientes"
+                } else {
+                    clientsError = null
+                    clients = list
+                }
+                delay(5000)
+            }
+        } finally {
+            live.close()
+        }
+    }
+
+    fun clientAction(cmd: String, msg: String) {
+        runRouterCommand(cmd = cmd, successMsg = msg, onSuccessReload = false)
+        scope.launch {
+            delay(2500)
+            clientsTick++
+        }
+    }
     Scaffold(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         bottomBar = {
             NavigationBar { NavigationBarItem(
                 selected = showPanel,
-                onClick = { showPanel = true },
+                onClick = { showPanel = true; showClients = false },
                 icon = { Icon(Icons.Filled.Dashboard, contentDescription = "Panel") },
-                label = { Text("Panel") }
+                label = { Text("Panel") },
+                alwaysShowLabel = false
+            )
+            NavigationBarItem(
+                selected = showClients,
+                onClick = { showClients = true; showPanel = false },
+                icon = { Icon(Icons.Filled.Devices, contentDescription = "Clientes") },
+                label = { Text("Clientes") },
+                alwaysShowLabel = false
             )
                 AppDestination.entries.forEach { dest ->
                     NavigationBarItem(
-                        selected = !showPanel && currentDest == dest,
-                 onClick = { showPanel = false; currentDest = dest },
+                        selected = !showPanel && !showClients && currentDest == dest,
+                        onClick = { showPanel = false; showClients = false; currentDest = dest },
                         icon = { Icon(dest.icon, contentDescription = dest.label) },
-                        label = { Text(dest.label) }
+                        label = { Text(dest.label) },
+                        alwaysShowLabel = false
                     )
                 }
             }
