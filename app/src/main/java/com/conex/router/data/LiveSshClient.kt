@@ -71,7 +71,7 @@ class LiveSshClient(private val config: RouterSshConfig) {
         }
     }
 
-        fun close() {
+            fun close() {
         val c = ssh
         ssh = null
         if (c != null) {
@@ -80,3 +80,4 @@ class LiveSshClient(private val config: RouterSshConfig) {
             }.start()
         }
     }
+}
