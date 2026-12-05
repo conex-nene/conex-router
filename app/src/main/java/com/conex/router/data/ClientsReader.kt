@@ -28,6 +28,8 @@ private class AssocEntry(val signal: Int) {
 
 class ClientsReader(private val client: LiveSshClient) {
 
+    var whitelistOn = false
+    var whitelistTest = false
     suspend fun read(): List<ClientInfo>? {
         val res = client.execute(COMMAND)
         if (res.out.isBlank()) return null
@@ -89,6 +91,8 @@ class ClientsReader(private val client: LiveSshClient) {
         }
 
         val blocked = HashSet<String>()
+        whitelistOn = parts[4].contains("conex_wl_deny")
+        whitelistTest = parts[4].contains("conex_wl_test_active")
         BLOCK_ID.findAll(parts[4]).forEach { blocked.add(it.groupValues[1]) }
 
         val allMacs = LinkedHashSet<String>()
@@ -133,6 +137,7 @@ class ClientsReader(private val client: LiveSshClient) {
             "cat /proc/net/arp; echo @@@; " +
             "for i in \$(iwinfo 2>/dev/null | awk '/ESSID/ {print \$1}'); do iwinfo \$i assoclist 2>/dev/null; done; echo @@@; " +
             "uci -q show dhcp | grep -E '=host\$|\\.(name|mac|ip)='; echo @@@; " +
-            "uci -q show firewall | grep conex_block_; true"
+            "uci -q show firewall | grep -E 'conex_block_|conex_wl_deny'; " +
+            "[ -f /tmp/conex_wl_test ] && echo conex_wl_test_active; true"
     }
 }
