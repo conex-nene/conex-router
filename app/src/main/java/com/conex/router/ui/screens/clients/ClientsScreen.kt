@@ -29,7 +29,13 @@ fun ClientsScreen(
     onUnblock: (ClientInfo) -> Unit,
     onMakeStatic: (ClientInfo) -> Unit,
     onRemoveStatic: (ClientInfo) -> Unit,
-    onWake: (ClientInfo) -> Unit
+    onWake: (ClientInfo) -> Unit,
+    whitelistOn: Boolean,
+    whitelistTest: Boolean,
+    allowedCount: Int,
+    onEnableWhitelist: () -> Unit,
+    onKeepWhitelist: () -> Unit,
+    onDisableWhitelist: () -> Unit
 ) {
     var filter by remember { mutableStateOf("Todos") }
     var expanded by remember { mutableStateOf<String?>(null) }
@@ -78,6 +84,10 @@ fun ClientsScreen(
                 )
             }
         }
+            WhitelistCard(
+            whitelistOn, whitelistTest, allowedCount,
+            onEnableWhitelist, onKeepWhitelist, onDisableWhitelist
+        )
         if (clients == null && error == null) {
             Text("Leyendo clientes…", color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
