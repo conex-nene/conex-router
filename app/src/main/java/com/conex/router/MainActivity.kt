@@ -1,5 +1,6 @@
 package com.conex.router
 
+import com.conex.router.data.ssh.WhitelistCommands
 import androidx.compose.material.icons.filled.Devices
 import com.conex.router.data.ssh.ClientCommands
 import com.conex.router.data.ssh.ClientInfo
@@ -93,6 +94,8 @@ private fun ConexRouterApp(store: RouterProfileStore) {
     var clients by remember { mutableStateOf<List<ClientInfo>?>(null) }
     var clientsError by remember { mutableStateOf<String?>(null) }
     var clientsTick by remember { mutableStateOf(0) }
+    var whitelistOn by remember { mutableStateOf(false) }
+    var whitelistTest by remember { mutableStateOf(false) }
     val activeProfile: RouterProfile? = remember(profiles, activeId) {
         profiles.firstOrNull { it.id == activeId } ?: profiles.firstOrNull()
     }
@@ -194,6 +197,8 @@ private fun ConexRouterApp(store: RouterProfileStore) {
                 } else {
                     clientsError = null
                     clients = list
+                    whitelistOn = reader.whitelistOn
+                    whitelistTest = reader.whitelistTest
                 }
                 delay(5000)
             }
